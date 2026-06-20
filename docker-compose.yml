@@ -1,0 +1,50 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: makhana-backend
+    env_file:
+      - .env
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      - mongodb
+    networks:
+      - makhana-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: makhana-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - makhana-network
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7.0
+    container_name: makhana-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - makhana-network
+    restart: unless-stopped
+
+networks:
+  makhana-network:
+    driver: bridge
+
+volumes:
+  mongo-data:
